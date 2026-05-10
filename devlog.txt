@@ -1,0 +1,47 @@
+
+> atlas-scales@0.1.0 dev
+> next dev
+
+ ⚠ Port 3000 is in use, trying 3001 instead.
+  ▲ Next.js 14.2.5
+  - Local:        http://localhost:3001
+
+ ✓ Starting...
+ ✓ Ready in 2.2s
+ ○ Compiling / ...
+ ✓ Compiled / in 20.1s (2024 modules)
+ GET / 200 in 21330ms
+ ✓ Compiled in 1412ms (1004 modules)
+ ○ Compiling /case-studies ...
+ ✓ Compiled /case-studies in 1214ms (2002 modules)
+ ○ Compiling /contact ...
+ ✓ Compiled /contact in 1115ms (2015 modules)
+ ○ Compiling /how-it-works ...
+ ✓ Compiled /how-it-works in 974ms (2020 modules)
+ GET / 200 in 1517ms
+ ✓ Compiled in 1056ms (2030 modules)
+ ✓ Compiled in 422ms (1013 modules)
+ ✓ Compiled in 1717ms (2030 modules)
+ ✓ Compiled in 5.2s (2030 modules)
+ ✓ Compiled in 932ms (2030 modules)
+ ✓ Compiled in 874ms (2030 modules)
+ ✓ Compiled in 1052ms (2030 modules)
+ ✓ Compiled in 801ms (2030 modules)
+ ✓ Compiled in 961ms (2030 modules)
+ ○ Compiling /_not-found ...
+ ✓ Compiled /_not-found in 1341ms (2019 modules)
+ GET / 404 in 1871ms
+ GET /_next/static/css/app/layout.css?v=1778360417586 404 in 110ms
+ GET /_next/static/chunks/app-pages-internals.js 404 in 120ms
+ GET /_next/static/chunks/main-app.js?v=1778360417586 404 in 122ms
+ GET /_next/static/chunks/app/layout.js 404 in 120ms
+ GET / 404 in 58ms
+ GET /_next/static/css/app/layout.css?v=1778360420666 404 in 81ms
+ GET /_next/static/chunks/main-app.js?v=1778360420666 404 in 87ms
+ GET /_next/static/chunks/app-pages-internals.js 404 in 87ms
+ GET /_next/static/chunks/app/layout.js 404 in 86ms
+ GET / 404 in 53ms
+ GET /_next/static/css/app/layout.css?v=1778360425224 404 in 231ms
+ GET /_next/static/chunks/main-app.js?v=1778360425224 404 in 235ms
+ GET /_next/static/chunks/app-pages-internals.js 404 in 235ms
+ GET /_next/static/chunks/app/layout.js 404 in 233ms

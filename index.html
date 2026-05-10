@@ -1,0 +1,3314 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas Scales — Sisteme. Automatizări. Rezultate.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #04040A;
+  --grad-start: #7C3AED;
+  --grad-end: #2563EB;
+  --glow: rgba(124,58,237,0.4);
+  --glow-soft: rgba(124,58,237,0.15);
+  --surface: rgba(255,255,255,0.025);
+  --border: rgba(255,255,255,0.07);
+  --border-bright: rgba(124,58,237,0.4);
+  --text-primary: #F1F5F9;
+  --text-secondary: #64748B;
+  --text-muted: #334155;
+  --section-pad: 120px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ============================================================
+   NOISE TEXTURE OVERLAY
+   ============================================================ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* ============================================================
+   CUSTOM CURSOR
+   ============================================================ */
+#cursor-dot {
+  width: 8px; height: 8px;
+  background: #fff;
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%,-50%);
+  transition: width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode: difference;
+}
+
+#cursor-ring {
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(124,58,237,0.7);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 99998;
+  transform: translate(-50%,-50%);
+  transition: width 0.4s cubic-bezier(.23,1,.32,1),
+              height 0.4s cubic-bezier(.23,1,.32,1),
+              border-color 0.3s, background 0.3s;
+}
+
+body.cursor-hover #cursor-dot { width: 12px; height: 12px; }
+body.cursor-hover #cursor-ring {
+  width: 56px; height: 56px;
+  background: rgba(124,58,237,0.1);
+  border-color: rgba(124,58,237,1);
+}
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+.grad-text {
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 4s linear infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--grad-start);
+  margin-bottom: 16px;
+  position: relative;
+}
+.eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 20px; height: 1px;
+  background: var(--grad-start);
+  vertical-align: middle;
+  margin-right: 10px;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  border-radius: 50px;
+  cursor: none;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.3s, transform 0.3s;
+  box-shadow: 0 0 0 rgba(124,58,237,0);
+}
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 40px rgba(124,58,237,0.5), 0 8px 30px rgba(37,99,235,0.3);
+}
+.btn-primary:hover::after { opacity: 1; }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 27px;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  cursor: none;
+  text-decoration: none;
+  transition: border-color 0.3s, background 0.3s, transform 0.3s;
+}
+.btn-ghost:hover {
+  border-color: rgba(124,58,237,0.5);
+  background: rgba(124,58,237,0.08);
+  transform: translateY(-2px);
+}
+
+/* Ripple */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  transform: scale(0);
+  animation: ripple-anim 0.6s linear;
+  pointer-events: none;
+}
+@keyframes ripple-anim {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* Scroll reveal base */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.7s cubic-bezier(.23,1,.32,1), transform 0.7s cubic-bezier(.23,1,.32,1);
+}
+.reveal.in-view { opacity: 1; transform: translateY(0); }
+
+/* ============================================================
+   NAVBAR
+   ============================================================ */
+#navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 20px 0;
+  transition: background 0.4s, backdrop-filter 0.4s, border-color 0.4s, padding 0.4s;
+  border-bottom: 1px solid transparent;
+}
+#navbar.scrolled {
+  background: rgba(4,4,10,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: rgba(124,58,237,0.15);
+  padding: 14px 0;
+}
+
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.3s;
+  cursor: none;
+}
+.nav-links a:hover { color: var(--text-primary); }
+
+.nav-cta { font-size: 14px !important; padding: 10px 22px !important; }
+
+/* Hamburger */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: none;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.hamburger span {
+  display: block;
+  width: 24px; height: 2px;
+  background: var(--text-primary);
+  border-radius: 2px;
+  transition: transform 0.3s, opacity 0.3s;
+}
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.mobile-menu {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  background: rgba(4,4,10,0.97);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 100px 24px 40px;
+  z-index: 999;
+  flex-direction: column;
+  gap: 0;
+  transform: translateY(-100%);
+  transition: transform 0.4s cubic-bezier(.23,1,.32,1);
+}
+.mobile-menu.open { transform: translateY(0); display: flex; }
+.mobile-menu a {
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 28px;
+  font-weight: 700;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: none;
+  transition: color 0.3s;
+}
+.mobile-menu a:hover { color: var(--grad-start); }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  padding: 120px 24px 80px;
+}
+
+/* Orbs */
+.orb-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.45;
+}
+.orb-1 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, #7C3AED, transparent 70%);
+  top: -200px; left: -150px;
+  animation: drift1 25s ease-in-out infinite;
+}
+.orb-2 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, #2563EB, transparent 70%);
+  top: 100px; right: -150px;
+  animation: drift2 30s ease-in-out infinite;
+}
+.orb-3 {
+  width: 450px; height: 450px;
+  background: radial-gradient(circle, #4F46E5, transparent 70%);
+  bottom: -100px; left: 30%;
+  animation: drift3 20s ease-in-out infinite;
+}
+.orb-4 {
+  width: 350px; height: 350px;
+  background: radial-gradient(circle, #7C3AED, transparent 70%);
+  top: 40%; right: 10%;
+  animation: drift4 35s ease-in-out infinite;
+  opacity: 0.25;
+}
+.orb-5 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, #1D4ED8, transparent 70%);
+  bottom: 20%; left: 5%;
+  animation: drift5 28s ease-in-out infinite;
+  opacity: 0.3;
+}
+
+@keyframes drift1 {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(60px,40px) scale(1.05); }
+  66% { transform: translate(-30px,70px) scale(0.95); }
+}
+@keyframes drift2 {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(-80px,60px) scale(1.08); }
+  66% { transform: translate(40px,-40px) scale(0.92); }
+}
+@keyframes drift3 {
+  0%,100% { transform: translate(0,0) scale(1); }
+  50% { transform: translate(50px,-80px) scale(1.1); }
+}
+@keyframes drift4 {
+  0%,100% { transform: translate(0,0); }
+  25% { transform: translate(-40px,30px); }
+  75% { transform: translate(30px,-50px); }
+}
+@keyframes drift5 {
+  0%,100% { transform: translate(0,0); }
+  40% { transform: translate(60px,-30px); }
+  80% { transform: translate(-20px,50px); }
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: rgba(124,58,237,0.1);
+  border: 1px solid rgba(124,58,237,0.25);
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(167,139,250,1);
+  margin-bottom: 32px;
+  letter-spacing: 0.02em;
+}
+
+.hero-h1 {
+  font-size: clamp(42px, 7vw, 80px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin-bottom: 24px;
+  min-height: 1em;
+}
+
+.hero-word {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(30px);
+  transition: opacity 0.6s cubic-bezier(.23,1,.32,1),
+              filter 0.6s cubic-bezier(.23,1,.32,1),
+              transform 0.6s cubic-bezier(.23,1,.32,1);
+  margin-right: 0.22em;
+}
+.hero-word.visible {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0);
+}
+
+.hero-sub {
+  font-size: clamp(16px, 2vw, 19px);
+  font-weight: 400;
+  color: var(--text-secondary);
+  max-width: 620px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s 1.2s ease, transform 0.8s 1.2s ease;
+}
+.hero-sub.visible { opacity: 1; transform: translateY(0); }
+
+.hero-ctas {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s 1.5s ease, transform 0.8s 1.5s ease;
+}
+.hero-ctas.visible { opacity: 1; transform: translateY(0); }
+
+/* Stats */
+.hero-stats {
+  display: flex;
+  gap: 0;
+  justify-content: center;
+  margin-top: 80px;
+  position: relative;
+  z-index: 2;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s 1.8s ease, transform 0.8s 1.8s ease;
+}
+.hero-stats.visible { opacity: 1; transform: translateY(0); }
+
+.stat-item {
+  padding: 28px 48px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+.stat-num {
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 6px;
+  display: block;
+}
+.stat-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   SECTION GENERIC
+   ============================================================ */
+section { padding: var(--section-pad) 0; }
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 72px;
+}
+.section-title {
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+.section-sub {
+  font-size: 17px;
+  color: var(--text-secondary);
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* ============================================================
+   SERVICES
+   ============================================================ */
+#servicii { background: transparent; }
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.service-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 36px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(.23,1,.32,1),
+              box-shadow 0.35s cubic-bezier(.23,1,.32,1),
+              border-color 0.35s;
+  cursor: none;
+}
+.service-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--grad-start), var(--grad-end));
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.service-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(124,58,237,0.05) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+.service-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 0 40px rgba(124,58,237,0.2), 0 20px 60px rgba(0,0,0,0.4);
+  border-color: rgba(124,58,237,0.3);
+}
+.service-card:hover::before { opacity: 1; }
+.service-card:hover::after { opacity: 1; }
+
+.service-icon {
+  width: 52px; height: 52px;
+  background: rgba(124,58,237,0.12);
+  border: 1px solid rgba(124,58,237,0.2);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  transition: background 0.3s, border-color 0.3s;
+}
+.service-card:hover .service-icon {
+  background: rgba(124,58,237,0.2);
+  border-color: rgba(124,58,237,0.4);
+}
+.service-icon svg { width: 24px; height: 24px; }
+
+.service-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  letter-spacing: -0.02em;
+}
+.service-desc {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* ============================================================
+   PROCESS
+   ============================================================ */
+#cum-lucram {
+  background: linear-gradient(180deg, transparent, rgba(124,58,237,0.03) 50%, transparent);
+}
+
+.process-wrapper {
+  max-width: 700px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.process-line {
+  position: absolute;
+  left: 28px;
+  top: 24px;
+  bottom: 24px;
+  width: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+.process-line-fill {
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(180deg, var(--grad-start), var(--grad-end));
+  transition: height 1.2s cubic-bezier(.23,1,.32,1);
+}
+.process-line.animated .process-line-fill { height: 100%; }
+
+.process-step {
+  display: flex;
+  gap: 32px;
+  margin-bottom: 56px;
+  position: relative;
+}
+.process-step:last-child { margin-bottom: 0; }
+
+.step-marker {
+  flex-shrink: 0;
+  width: 58px; height: 58px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  transition: border-color 0.4s, color 0.4s, box-shadow 0.4s, background 0.4s;
+  position: relative;
+  z-index: 1;
+}
+.process-step.in-view .step-marker {
+  border-color: var(--grad-start);
+  color: #fff;
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  box-shadow: 0 0 20px rgba(124,58,237,0.4);
+}
+
+.step-content { padding-top: 14px; }
+.step-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  letter-spacing: -0.02em;
+}
+.step-desc {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* ============================================================
+   TESTIMONIALS
+   ============================================================ */
+#testimoniale {
+  overflow: hidden;
+  background: linear-gradient(180deg, transparent, rgba(37,99,235,0.03) 50%, transparent);
+}
+
+.testimonials-track-wrapper {
+  position: relative;
+  margin-top: 16px;
+  overflow-x: hidden;
+}
+
+.testimonials-track-wrapper::before,
+.testimonials-track-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 120px;
+  z-index: 2;
+  pointer-events: none;
+}
+.testimonials-track-wrapper::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--bg), transparent);
+}
+.testimonials-track-wrapper::after {
+  right: 0;
+  background: linear-gradient(-90deg, var(--bg), transparent);
+}
+
+.testimonials-track {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 20px 80px;
+  -ms-overflow-style: none;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+}
+.testimonials-track::-webkit-scrollbar { display: none; }
+
+.testimonial-card {
+  flex-shrink: 0;
+  width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 36px;
+  scroll-snap-align: center;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.testimonial-card:hover {
+  border-color: rgba(124,58,237,0.25);
+  box-shadow: 0 0 30px rgba(124,58,237,0.1);
+}
+
+.testimonial-stars {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+.testimonial-stars span {
+  color: #F59E0B;
+  font-size: 16px;
+}
+
+.testimonial-quote {
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--text-primary);
+  margin-bottom: 28px;
+  font-weight: 400;
+}
+
+.testimonial-author {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.author-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  color: #fff;
+  flex-shrink: 0;
+}
+.author-name {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.author-role {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Carousel nav */
+.carousel-nav {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+.carousel-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--border);
+  border: none;
+  cursor: none;
+  transition: background 0.3s, width 0.3s;
+}
+.carousel-dot.active {
+  background: var(--grad-start);
+  width: 24px;
+  border-radius: 3px;
+}
+
+/* ============================================================
+   CONTACT
+   ============================================================ */
+#contact {
+  background: linear-gradient(180deg, transparent, rgba(124,58,237,0.04));
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+
+.contact-info h2 {
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 16px;
+  margin-top: 8px;
+}
+.contact-info p {
+  font-size: 17px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 40px;
+}
+
+.contact-details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.contact-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+.contact-detail-icon {
+  width: 40px; height: 40px;
+  background: rgba(124,58,237,0.1);
+  border: 1px solid rgba(124,58,237,0.2);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.contact-detail-icon svg { width: 18px; height: 18px; }
+
+/* Glow decoration */
+.contact-glow {
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(124,58,237,0.3), transparent 70%);
+  border-radius: 50%;
+  filter: blur(60px);
+  margin-top: 40px;
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+@keyframes pulse-glow {
+  0%,100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+/* Form */
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 8px; }
+.form-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+.form-input, .form-textarea {
+  width: 100%;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+}
+.form-input:focus, .form-textarea:focus {
+  border-color: rgba(124,58,237,0.6);
+  box-shadow: 0 0 0 3px rgba(124,58,237,0.1);
+  background: rgba(124,58,237,0.04);
+}
+.form-input::placeholder, .form-textarea::placeholder { color: var(--text-muted); }
+.form-textarea { resize: vertical; min-height: 140px; }
+
+.form-submit {
+  margin-top: 4px;
+  width: 100%;
+  justify-content: center;
+  font-size: 16px;
+  padding: 16px 32px;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer {
+  border-top: 1px solid rgba(124,58,237,0.1);
+  padding: 48px 0;
+  position: relative;
+}
+footer::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: 50%;
+  transform: translateX(-50%);
+  width: 200px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(124,58,237,0.6), transparent);
+}
+
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.footer-brand .footer-logo {
+  font-size: 20px;
+  font-weight: 800;
+  text-decoration: none;
+  letter-spacing: -0.02em;
+  display: block;
+  margin-bottom: 6px;
+}
+.footer-tagline {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.footer-links {
+  display: flex;
+  gap: 28px;
+  list-style: none;
+}
+.footer-links a {
+  font-size: 14px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  cursor: none;
+  transition: color 0.3s;
+}
+.footer-links a:hover { color: var(--text-primary); }
+
+.footer-copy {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   ROI CALCULATOR
+   ============================================================ */
+#roi-calculator {
+  background: linear-gradient(180deg, transparent, rgba(124,58,237,0.04) 50%, transparent);
+}
+
+.roi-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.roi-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.slider-group { display: flex; flex-direction: column; gap: 12px; }
+
+.slider-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.slider-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.slider-val {
+  font-size: 20px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  min-width: 80px;
+  text-align: right;
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 3px;
+  outline: none;
+  cursor: none;
+  transition: background 0.1s;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  cursor: none;
+  box-shadow: 0 0 12px rgba(124,58,237,0.5);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+input[type=range]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 24px rgba(124,58,237,0.8);
+  transform: scale(1.15);
+}
+input[type=range]::-moz-range-thumb {
+  width: 22px; height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  cursor: none;
+  box-shadow: 0 0 12px rgba(124,58,237,0.5);
+}
+
+.roi-outputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.roi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 20px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.roi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--grad-start), var(--grad-end));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.roi-card:hover { border-color: rgba(124,58,237,0.3); box-shadow: 0 0 30px rgba(124,58,237,0.12); }
+.roi-card:hover::before { opacity: 1; }
+
+.roi-card-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+.roi-card-value {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 4s linear infinite;
+}
+.roi-card.highlight {
+  background: rgba(124,58,237,0.07);
+  border-color: rgba(124,58,237,0.25);
+  grid-column: 1 / -1;
+}
+.roi-card.highlight .roi-card-value { font-size: 36px; }
+.roi-card.highlight::before { opacity: 1; }
+
+.roi-cta-wrap {
+  margin-top: 28px;
+  grid-column: 1 / -1;
+}
+
+/* ============================================================
+   BEFORE / AFTER SLIDER
+   ============================================================ */
+#transformare {
+  background: transparent;
+}
+
+.ba-container {
+  position: relative;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  height: 380px;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  user-select: none;
+  box-shadow: 0 0 60px rgba(124,58,237,0.12);
+  cursor: none;
+}
+
+/* Before panel — always full-size underneath */
+.ba-before {
+  position: absolute;
+  inset: 0;
+  background: rgba(220,38,38,0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px;
+  gap: 0;
+}
+
+/* After panel — clipped from the left, revealing right portion */
+.ba-after {
+  position: absolute;
+  inset: 0;
+  background: rgba(16,185,129,0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px;
+  clip-path: inset(0 0 0 50%);
+  transition: clip-path 0s; /* no CSS transition — JS drives it */
+  gap: 0;
+}
+
+.ba-panel-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ba-before .ba-panel-label { color: rgba(248,113,113,0.9); }
+.ba-after  .ba-panel-label { color: rgba(52,211,153,0.9); }
+
+.ba-panel-label-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ba-before .ba-panel-label-dot { background: rgba(248,113,113,0.9); box-shadow: 0 0 8px rgba(248,113,113,0.5); }
+.ba-after  .ba-panel-label-dot { background: rgba(52,211,153,0.9);  box-shadow: 0 0 8px rgba(52,211,153,0.5); }
+
+.ba-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.ba-item {
+  font-size: 15px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.4;
+}
+.ba-before .ba-item { color: rgba(252,165,165,0.85); }
+.ba-after  .ba-item { color: rgba(110,231,183,0.9); }
+
+.ba-icon {
+  flex-shrink: 0;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+.ba-before .ba-icon { background: rgba(220,38,38,0.25); color: rgba(248,113,113,1); }
+.ba-after  .ba-icon { background: rgba(16,185,129,0.2);  color: rgba(52,211,153,1); }
+
+/* Handle */
+.ba-handle {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  cursor: none;
+}
+.ba-handle-line {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  background: linear-gradient(180deg, transparent 0%, rgba(124,58,237,0.8) 20%, rgba(124,58,237,0.8) 80%, transparent 100%);
+}
+.ba-handle-circle {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  box-shadow: 0 0 0 4px rgba(124,58,237,0.2), 0 0 30px rgba(124,58,237,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+  transition: box-shadow 0.2s, transform 0.2s;
+  flex-shrink: 0;
+}
+.ba-handle:hover .ba-handle-circle,
+.ba-handle.dragging .ba-handle-circle {
+  box-shadow: 0 0 0 6px rgba(124,58,237,0.3), 0 0 50px rgba(124,58,237,0.7);
+  transform: scale(1.1);
+}
+.ba-handle-arrows {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.ba-handle-arrows svg { width: 14px; height: 14px; }
+
+.ba-hint {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 20px;
+  letter-spacing: 0.02em;
+}
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+#quiz {
+  background: linear-gradient(180deg, transparent, rgba(124,58,237,0.04) 50%, transparent);
+}
+
+.quiz-shell {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+/* Progress bar */
+.quiz-progress-track {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-bottom: 48px;
+  overflow: hidden;
+}
+.quiz-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--grad-start), var(--grad-end));
+  border-radius: 2px;
+  transition: width 0.5s cubic-bezier(.23,1,.32,1);
+  width: 0%;
+}
+
+/* Step container */
+.quiz-step {
+  display: none;
+  flex-direction: column;
+  gap: 32px;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.quiz-step.active {
+  display: flex;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.quiz-step-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--grad-start);
+}
+.quiz-question {
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.quiz-option {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: none;
+  transition: border-color 0.25s, background 0.25s, transform 0.25s, box-shadow 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.quiz-option::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(124,58,237,0.08), transparent);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.quiz-option:hover {
+  border-color: rgba(124,58,237,0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(124,58,237,0.15);
+}
+.quiz-option:hover::before { opacity: 1; }
+.quiz-option.selected {
+  border-color: var(--grad-start);
+  background: rgba(124,58,237,0.1);
+  box-shadow: 0 0 24px rgba(124,58,237,0.2);
+}
+.quiz-option.selected::before { opacity: 1; }
+
+.quiz-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.quiz-back {
+  background: none;
+  border: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: none;
+  padding: 8px 0;
+  transition: color 0.2s;
+}
+.quiz-back:hover { color: var(--text-primary); }
+.quiz-back:disabled { opacity: 0; pointer-events: none; }
+
+/* Result screen */
+.quiz-result {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 28px;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.quiz-result.active {
+  display: flex;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.result-card {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid rgba(124,58,237,0.35);
+  border-radius: 24px;
+  padding: 44px 40px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(124,58,237,0.12);
+}
+.result-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--grad-start), var(--grad-end));
+}
+.result-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at top, rgba(124,58,237,0.06) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.result-icon {
+  width: 72px; height: 72px;
+  border-radius: 20px;
+  background: rgba(124,58,237,0.12);
+  border: 1px solid rgba(124,58,237,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+}
+.result-icon svg { width: 32px; height: 32px; }
+
+.result-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--grad-start);
+  margin-bottom: 10px;
+}
+.result-title {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 4s linear infinite;
+}
+.result-desc {
+  font-size: 16px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  max-width: 480px;
+  margin: 0 auto 28px;
+}
+
+.quiz-restart {
+  background: none;
+  border: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: var(--text-muted);
+  cursor: none;
+  text-decoration: underline;
+  text-decoration-color: rgba(100,116,139,0.4);
+  transition: color 0.2s;
+}
+.quiz-restart:hover { color: var(--text-secondary); }
+
+/* ============================================================
+   FLOW DIAGRAM (Cum Lucrăm)
+   ============================================================ */
+.flow-diagram {
+  margin-bottom: 96px;
+}
+.flow-diagram-label {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 40px;
+}
+
+.flow-track {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: none;
+  padding-bottom: 8px;
+}
+.flow-track::-webkit-scrollbar { display: none; }
+
+/* Each node */
+.flow-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 150px;
+  opacity: 0;
+  transform: scale(0.8) translateY(12px);
+  transition: opacity 0.5s cubic-bezier(.23,1,.32,1),
+              transform 0.5s cubic-bezier(.23,1,.32,1);
+}
+.flow-node.animated {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.flow-node-box {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 14px;
+  text-align: center;
+  position: relative;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.flow-node.animated .flow-node-box {
+  border-color: rgba(124,58,237,0.35);
+  box-shadow: 0 0 24px rgba(124,58,237,0.12);
+}
+
+.flow-node-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: rgba(124,58,237,0.12);
+  border: 1px solid rgba(124,58,237,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px;
+}
+.flow-node-icon svg { width: 18px; height: 18px; }
+
+.flow-node-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+.flow-node-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* Step badge */
+.flow-node-badge {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+
+/* Connector between nodes */
+.flow-connector {
+  flex-shrink: 0;
+  width: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 38px; /* align with middle of node box */
+  position: relative;
+}
+.flow-connector-line {
+  width: 0%;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(124,58,237,0.6), rgba(37,99,235,0.6));
+  border-radius: 1px;
+  transition: width 0.4s cubic-bezier(.23,1,.32,1);
+  position: relative;
+}
+.flow-connector-line.animated { width: 100%; }
+
+/* Dashed overlay for the "dashed" look */
+.flow-connector-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 4px,
+    var(--bg) 4px,
+    var(--bg) 8px
+  );
+}
+.flow-connector-arrow {
+  font-size: 14px;
+  color: rgba(124,58,237,0.7);
+  line-height: 1;
+  margin-top: 0;
+  opacity: 0;
+  transition: opacity 0.3s 0.3s;
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-top: 38px;
+}
+.flow-connector-line.animated + .flow-connector-arrow { opacity: 1; }
+
+/* Mobile: vertical stack */
+@media (max-width: 768px) {
+  .flow-track {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    overflow: visible;
+  }
+  .flow-node { width: 100%; max-width: 300px; }
+  .flow-connector {
+    width: 2px;
+    height: 40px;
+    padding-top: 0;
+  }
+  .flow-connector-line {
+    width: 2px;
+    height: 0%;
+    background: linear-gradient(180deg, rgba(124,58,237,0.6), rgba(37,99,235,0.6));
+    transition: height 0.4s cubic-bezier(.23,1,.32,1);
+  }
+  .flow-connector-line.animated { width: 2px; height: 100%; }
+  .flow-connector-line::after {
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0px, transparent 4px,
+      var(--bg) 4px, var(--bg) 8px
+    );
+  }
+  .flow-connector-arrow { display: none; }
+}
+
+/* ============================================================
+   CRM MOCKUP
+   ============================================================ */
+#crm-mockup {
+  background: linear-gradient(180deg, transparent, rgba(37,99,235,0.03) 50%, transparent);
+}
+
+.laptop-wrap {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.laptop-frame {
+  background: #080812;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04), 0 0 80px rgba(124,58,237,0.08);
+}
+
+.laptop-titlebar {
+  background: rgba(255,255,255,0.035);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.traffic-lights { display: flex; gap: 7px; align-items: center; }
+.tl { width: 12px; height: 12px; border-radius: 50%; }
+.tl-r { background: #FF5F57; }
+.tl-y { background: #FFBD2E; }
+.tl-g { background: #28CA41; }
+.laptop-titlebar-text {
+  flex: 1;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  margin-right: 56px; /* compensate for traffic lights width */
+}
+
+.crm-app {
+  display: flex;
+  height: 460px;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.crm-sidebar {
+  width: 195px;
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.015);
+  border-right: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0 16px;
+  overflow: hidden;
+}
+.crm-sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  margin-bottom: 12px;
+}
+.crm-sidebar-logo-mark {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; color: #fff; flex-shrink: 0;
+}
+.crm-sidebar-logo-name {
+  font-size: 13px; font-weight: 700; color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.crm-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-radius: 8px;
+  margin: 1px 8px;
+  transition: background 0.2s, color 0.2s;
+  cursor: default;
+}
+.crm-nav-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.6; }
+.crm-nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text-primary); }
+.crm-nav-item.active {
+  background: linear-gradient(135deg, rgba(124,58,237,0.25), rgba(37,99,235,0.15));
+  color: rgba(167,139,250,1);
+  border: 1px solid rgba(124,58,237,0.2);
+}
+.crm-nav-item.active svg { opacity: 1; }
+
+.crm-sidebar-divider {
+  height: 1px;
+  background: rgba(255,255,255,0.05);
+  margin: 10px 16px;
+}
+
+/* Main area */
+.crm-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.crm-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  flex-shrink: 0;
+  gap: 12px;
+}
+.crm-topbar-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+.crm-search {
+  flex: 1;
+  max-width: 220px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex; align-items: center; gap: 6px;
+}
+.crm-search svg { width: 13px; height: 13px; opacity: 0.4; flex-shrink: 0; }
+.crm-add-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  border: none; border-radius: 8px;
+  font-size: 12px; font-weight: 600; color: #fff;
+  white-space: nowrap; flex-shrink: 0; cursor: default;
+}
+
+/* Kanban */
+.crm-kanban {
+  display: flex;
+  gap: 12px;
+  padding: 16px 20px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex: 1;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(124,58,237,0.3) transparent;
+  align-items: flex-start;
+}
+.crm-kanban::-webkit-scrollbar { height: 4px; }
+.crm-kanban::-webkit-scrollbar-track { background: transparent; }
+.crm-kanban::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.3); border-radius: 2px; }
+
+.kanban-col {
+  flex-shrink: 0;
+  width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kanban-col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 4px;
+  margin-bottom: 2px;
+  position: relative;
+  cursor: default;
+}
+.kanban-col-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.kanban-col-count {
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(255,255,255,0.07);
+  border-radius: 10px;
+  padding: 2px 8px;
+  color: var(--text-secondary);
+}
+
+/* Tooltip on column header */
+.kanban-col-header::after {
+  content: "Automatizat de Atlas Scales ✓";
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(124,58,237,0.9);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 10;
+}
+.kanban-col-header:hover::after { opacity: 1; }
+
+/* Kanban cards */
+.kanban-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 10px;
+  padding: 12px;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+}
+.kanban-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--grad-start), var(--grad-end));
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.kanban-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(124,58,237,0.2);
+  border-color: rgba(124,58,237,0.3);
+}
+.kanban-card:hover::before { opacity: 1; }
+
+.kc-top {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+}
+.kc-avatar {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  font-size: 10px; font-weight: 700; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.kc-company {
+  font-size: 13px; font-weight: 700;
+  line-height: 1.2; letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.kc-contact {
+  font-size: 11px; color: var(--text-secondary); margin-bottom: 10px;
+}
+.kc-bottom {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.kc-value {
+  font-size: 14px; font-weight: 800; letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+  background-size: 200%;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.kc-tag {
+  font-size: 10px; font-weight: 700;
+  padding: 3px 8px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.tag-hot  { background: rgba(239,68,68,0.15);   color: rgba(252,165,165,1); }
+.tag-warm { background: rgba(245,158,11,0.15);  color: rgba(253,211,77,1); }
+.tag-cold { background: rgba(59,130,246,0.15);  color: rgba(147,197,253,1); }
+.tag-won  { background: rgba(16,185,129,0.15);  color: rgba(110,231,183,1); }
+
+.crm-mockup-caption {
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 24px;
+  font-style: italic;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 900px) {
+  .roi-inner { grid-template-columns: 1fr; }
+  .services-grid { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+  .contact-glow { display: none; }
+  .hero-stats { flex-direction: column; gap: 0; }
+  .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+  .stat-item:last-child { border-bottom: none; }
+}
+
+@media (max-width: 768px) {
+  :root { --section-pad: 80px; }
+  .ba-container { height: auto; min-height: 440px; }
+  .ba-before, .ba-after { padding: 32px 24px; }
+  .ba-item { font-size: 14px; }
+  .quiz-options { grid-template-columns: 1fr; }
+  .result-card { padding: 32px 24px; }
+  .nav-links, .nav-cta { display: none; }
+  .hamburger { display: flex; }
+  .mobile-menu { display: flex; transform: translateY(-100%); }
+  .mobile-menu.open { transform: translateY(0); }
+  body { cursor: auto; }
+  #cursor-dot, #cursor-ring { display: none; }
+  .testimonial-card { width: 320px; }
+  .footer-inner { flex-direction: column; text-align: center; }
+  .footer-links { flex-wrap: wrap; justify-content: center; }
+  .process-line { display: none; }
+  .process-step { gap: 20px; }
+  .stat-item { padding: 20px 32px; }
+}
+
+@media (max-width: 480px) {
+  .hero-ctas { flex-direction: column; align-items: center; }
+  .testimonials-track { padding: 20px 24px; }
+  .testimonials-track-wrapper::before,
+  .testimonials-track-wrapper::after { width: 40px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- ============================================================
+     NAVBAR
+     ============================================================ -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo grad-text">Atlas Scales</a>
+    <ul class="nav-links">
+      <li><a href="#servicii">Servicii</a></li>
+      <li><a href="#cum-lucram">Cum Lucrăm</a></li>
+      <li><a href="#testimoniale">Testimoniale</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="btn-primary nav-cta">Hai să vorbim</a>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#servicii" class="mobile-link">Servicii</a>
+  <a href="#cum-lucram" class="mobile-link">Cum Lucrăm</a>
+  <a href="#testimoniale" class="mobile-link">Testimoniale</a>
+  <a href="#contact" class="mobile-link">Contact</a>
+  <a href="#contact" style="color:var(--grad-start);margin-top:24px;">Hai să vorbim →</a>
+</div>
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section id="hero">
+  <div class="orb-container">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+    <div class="orb orb-5"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">✦ Sisteme. Automatizări. Rezultate.</div>
+
+    <h1 class="hero-h1" id="hero-headline">
+      <span class="hero-word grad-text">Sisteme</span>
+      <span class="hero-word">care</span>
+      <span class="hero-word">lucrează</span>
+      <span class="hero-word">pentru</span>
+      <span class="hero-word">tine,</span>
+      <span class="hero-word">non-stop.</span>
+    </h1>
+
+    <p class="hero-sub" id="hero-sub">
+      Construim infrastructura digitală a business-ului tău. CRM-uri personalizate, automatizări complexe și integrări inteligente — ca tu să te ocupi de ce contează cu adevărat.
+    </p>
+
+    <div class="hero-ctas" id="hero-ctas">
+      <a href="#contact" class="btn-primary">Vreau un sistem
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="#cum-lucram" class="btn-ghost">Cum lucrăm</a>
+    </div>
+  </div>
+
+  <div class="hero-stats" id="hero-stats">
+    <div class="stat-item">
+      <span class="stat-num grad-text" data-target="10" data-suffix="+">0</span>
+      <span class="stat-label">Clienți Activi</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num grad-text" data-target="50" data-suffix="+">0</span>
+      <span class="stat-label">Automatizări Livrate</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num grad-text" data-target="100" data-suffix="%">0</span>
+      <span class="stat-label">Personalizat</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SERVICII
+     ============================================================ -->
+<section id="servicii">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">Ce oferim</span>
+      <h2 class="section-title grad-text">Ce construim pentru tine</h2>
+      <p class="section-sub">Soluții complete, adaptate exact nevoilor business-ului tău.</p>
+    </div>
+
+    <div class="services-grid">
+
+      <div class="service-card reveal">
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <h3 class="service-title">CRM Personalizat</h3>
+        <p class="service-desc">Un sistem complet adaptat proceselor tale: lead management, pipeline de vânzări, follow-up automat și rapoarte clare. Nu un template — un sistem al tău.</p>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+        </div>
+        <h3 class="service-title">Automatizări de Procese</h3>
+        <p class="service-desc">Eliminăm task-urile repetitive din business-ul tău. De la emailuri automate la fluxuri complexe între platforme — totul rulează fără intervenție umană.</p>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+            <path d="M6 9v6M15 18H9M18 15V9a6 6 0 0 0-6-6H9"/>
+          </svg>
+        </div>
+        <h3 class="service-title">Integrări de Sisteme</h3>
+        <p class="service-desc">Conectăm toate tool-urile pe care le folosești deja: CRM, email, facturare, calendar, WhatsApp — într-un singur ecosistem care funcționează armonios.</p>
+      </div>
+
+      <div class="service-card reveal">
+        <div class="service-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <h3 class="service-title">Chatboți & Comunicare Automată</h3>
+        <p class="service-desc">Răspunsuri instant pentru clienții tăi, 24/7. Chatboți inteligenți care califică lead-uri, răspund la întrebări și programează întâlniri — fără efort din partea ta.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     ROI CALCULATOR
+     ============================================================ -->
+<section id="roi-calculator">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">Calculator ROI</span>
+      <h2 class="section-title grad-text">Cât te costă să nu automatizezi?</h2>
+      <p class="section-sub">Mișcă sliderele și vezi în timp real cât pierde business-ul tău în fiecare lună.</p>
+    </div>
+
+    <div class="roi-inner">
+      <!-- Sliders -->
+      <div class="roi-sliders reveal">
+
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-label">Angajați implicați în procese manuale</span>
+            <span class="slider-val" id="val-angajati">5</span>
+          </div>
+          <input type="range" id="sl-angajati" min="1" max="50" value="5" step="1">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-label">Ore pierdute per angajat / săptămână</span>
+            <span class="slider-val" id="val-ore">10 ore</span>
+          </div>
+          <input type="range" id="sl-ore" min="1" max="40" value="10" step="1">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-label">Salariul mediu net / angajat (RON)</span>
+            <span class="slider-val" id="val-salariu">5.000 RON</span>
+          </div>
+          <input type="range" id="sl-salariu" min="2000" max="20000" value="5000" step="500">
+        </div>
+
+        <p style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-top:8px;">
+          * Calculul ia în considerare costul orar al timpului pierdut, estimat la 70% din costul total de angajare.
+        </p>
+      </div>
+
+      <!-- Outputs -->
+      <div class="reveal" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="roi-outputs">
+          <div class="roi-card">
+            <div class="roi-card-label">Ore pierdute / lună</div>
+            <div class="roi-card-value" id="out-ore">216</div>
+          </div>
+          <div class="roi-card">
+            <div class="roi-card-label">Cost lunar al ineficienței</div>
+            <div class="roi-card-value" id="out-cost-lunar">3.375 RON</div>
+          </div>
+          <div class="roi-card">
+            <div class="roi-card-label">Cost anual al ineficienței</div>
+            <div class="roi-card-value" id="out-cost-anual">40.500 RON</div>
+          </div>
+          <div class="roi-card highlight">
+            <div class="roi-card-label">💰 Economie estimată cu automatizare</div>
+            <div class="roi-card-value" id="out-economie">28.350 RON / an</div>
+          </div>
+        </div>
+        <div class="roi-cta-wrap">
+          <a href="#contact" class="btn-primary">Vreau să recuperez acești bani →</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     BEFORE / AFTER
+     ============================================================ -->
+<section id="transformare">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">Transformare</span>
+      <h2 class="section-title grad-text">Cum arată business-ul tău după Atlas Scales</h2>
+      <p class="section-sub">Trage dividerul pentru a compara situația actuală cu ce construim împreună.</p>
+    </div>
+
+    <div class="reveal">
+      <div class="ba-container" id="ba-container">
+
+        <!-- BEFORE -->
+        <div class="ba-before">
+          <div class="ba-panel-label">
+            <span class="ba-panel-label-dot"></span>Înainte
+          </div>
+          <ul class="ba-list">
+            <li class="ba-item"><span class="ba-icon">✗</span>3 ore/zi pe emailuri manuale</li>
+            <li class="ba-item"><span class="ba-icon">✗</span>Lead-uri pierdute din lipsă de follow-up</li>
+            <li class="ba-item"><span class="ba-icon">✗</span>Date împrăștiate în Excel-uri</li>
+            <li class="ba-item"><span class="ba-icon">✗</span>Angajați blocați în task-uri repetitive</li>
+            <li class="ba-item"><span class="ba-icon">✗</span>Zero vizibilitate asupra pipeline-ului</li>
+          </ul>
+        </div>
+
+        <!-- AFTER -->
+        <div class="ba-after" id="ba-after">
+          <div class="ba-panel-label">
+            <span class="ba-panel-label-dot"></span>După
+          </div>
+          <ul class="ba-list">
+            <li class="ba-item"><span class="ba-icon">✓</span>Emailuri trimise automat</li>
+            <li class="ba-item"><span class="ba-icon">✓</span>Follow-up automat la fiecare lead</li>
+            <li class="ba-item"><span class="ba-icon">✓</span>Toate datele centralizate în CRM</li>
+            <li class="ba-item"><span class="ba-icon">✓</span>Echipa se ocupă doar de ce contează</li>
+            <li class="ba-item"><span class="ba-icon">✓</span>Dashboard cu vânzări în timp real</li>
+          </ul>
+        </div>
+
+        <!-- HANDLE -->
+        <div class="ba-handle" id="ba-handle">
+          <div class="ba-handle-line"></div>
+          <div class="ba-handle-circle">
+            <div class="ba-handle-arrows">
+              <svg viewBox="0 0 14 14" fill="none">
+                <path d="M9 2L4 7l5 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <svg viewBox="0 0 14 14" fill="none">
+                <path d="M5 2l5 5-5 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <p class="ba-hint">← Trage pentru a explora transformarea →</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     QUIZ
+     ============================================================ -->
+<section id="quiz">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">Găsește soluția potrivită</span>
+      <h2 class="section-title grad-text">Ce sistem ai nevoie?</h2>
+      <p class="section-sub">Răspunde la 4 întrebări și îți recomandăm exact ce se potrivește business-ului tău.</p>
+    </div>
+
+    <div class="quiz-shell reveal">
+      <div class="quiz-progress-track">
+        <div class="quiz-progress-fill" id="quiz-progress"></div>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="quiz-step active" id="qstep-1">
+        <div>
+          <div class="quiz-step-label">Întrebarea 1 din 4</div>
+          <div class="quiz-question">Câți angajați are business-ul tău?</div>
+        </div>
+        <div class="quiz-options">
+          <button class="quiz-option" data-step="1" data-val="0">Solo</button>
+          <button class="quiz-option" data-step="1" data-val="1">2–5 angajați</button>
+          <button class="quiz-option" data-step="1" data-val="2">6–20 angajați</button>
+          <button class="quiz-option" data-step="1" data-val="3">20+ angajați</button>
+        </div>
+        <div class="quiz-nav">
+          <button class="quiz-back" disabled>← Înapoi</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="quiz-step" id="qstep-2">
+        <div>
+          <div class="quiz-step-label">Întrebarea 2 din 4</div>
+          <div class="quiz-question">Care e cea mai mare problemă acum?</div>
+        </div>
+        <div class="quiz-options">
+          <button class="quiz-option" data-step="2" data-val="0">Pierd lead-uri</button>
+          <button class="quiz-option" data-step="2" data-val="1">Procese manuale lente</button>
+          <button class="quiz-option" data-step="2" data-val="2">Nu am vizibilitate</button>
+          <button class="quiz-option" data-step="2" data-val="3">Comunicare haotică cu clienții</button>
+        </div>
+        <div class="quiz-nav">
+          <button class="quiz-back" data-goto="1">← Înapoi</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="quiz-step" id="qstep-3">
+        <div>
+          <div class="quiz-step-label">Întrebarea 3 din 4</div>
+          <div class="quiz-question">Ai deja un CRM sau tool de management?</div>
+        </div>
+        <div class="quiz-options">
+          <button class="quiz-option" data-step="3" data-val="0">Nu am nimic</button>
+          <button class="quiz-option" data-step="3" data-val="1">Am Excel</button>
+          <button class="quiz-option" data-step="3" data-val="2">Am CRM, dar nu-l folosesc bine</button>
+          <button class="quiz-option" data-step="3" data-val="3">Da, funcționează ok</button>
+        </div>
+        <div class="quiz-nav">
+          <button class="quiz-back" data-goto="2">← Înapoi</button>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="quiz-step" id="qstep-4">
+        <div>
+          <div class="quiz-step-label">Întrebarea 4 din 4</div>
+          <div class="quiz-question">Care e obiectivul principal?</div>
+        </div>
+        <div class="quiz-options">
+          <button class="quiz-option" data-step="4" data-val="0">Mai mulți clienți</button>
+          <button class="quiz-option" data-step="4" data-val="1">Timp economisit</button>
+          <button class="quiz-option" data-step="4" data-val="2">Echipă mai eficientă</button>
+          <button class="quiz-option" data-step="4" data-val="3">Scalare rapidă</button>
+        </div>
+        <div class="quiz-nav">
+          <button class="quiz-back" data-goto="3">← Înapoi</button>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div class="quiz-result" id="quiz-result">
+        <div class="result-card" id="result-card">
+          <div class="result-icon" id="result-icon"></div>
+          <div class="result-label">Recomandarea noastră</div>
+          <div class="result-title" id="result-title"></div>
+          <div class="result-desc" id="result-desc"></div>
+          <a href="#contact" class="btn-primary" style="display:inline-flex;">Vreau acest sistem →</a>
+        </div>
+        <button class="quiz-restart" id="quiz-restart">Încearcă din nou</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CUM LUCRĂM
+     ============================================================ -->
+<section id="cum-lucram">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">Metodologia noastră</span>
+      <h2 class="section-title grad-text">Procesul nostru</h2>
+      <p class="section-sub">Fiecare proiect urmează un proces clar, transparent și orientat spre rezultate.</p>
+    </div>
+
+    <!-- Flow Diagram -->
+    <div class="flow-diagram reveal" id="flow-diagram">
+      <div class="flow-diagram-label">Cum funcționează sistemul tău automatizat</div>
+      <div class="flow-track" id="flow-track">
+
+        <div class="flow-node" data-flow-node="0">
+          <div class="flow-node-box">
+            <div class="flow-node-badge">Start</div>
+            <div class="flow-node-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div class="flow-node-title">Lead Nou</div>
+            <div class="flow-node-sub">Intră în sistem</div>
+          </div>
+        </div>
+
+        <div class="flow-connector" data-flow-conn="0">
+          <div class="flow-connector-line"></div>
+          <div class="flow-connector-arrow">▶</div>
+        </div>
+
+        <div class="flow-node" data-flow-node="1">
+          <div class="flow-node-box">
+            <div class="flow-node-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z"/><path d="M12 12v5M9.5 14.5l2.5-2.5 2.5 2.5"/></svg>
+            </div>
+            <div class="flow-node-title">CRM îl prinde automat</div>
+            <div class="flow-node-sub">Înregistrat instant</div>
+          </div>
+        </div>
+
+        <div class="flow-connector" data-flow-conn="1">
+          <div class="flow-connector-line"></div>
+          <div class="flow-connector-arrow">▶</div>
+        </div>
+
+        <div class="flow-node" data-flow-node="2">
+          <div class="flow-node-box">
+            <div class="flow-node-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div class="flow-node-title">Follow-up trimis</div>
+            <div class="flow-node-sub">Fără intervenție</div>
+          </div>
+        </div>
+
+        <div class="flow-connector" data-flow-conn="2">
+          <div class="flow-connector-line"></div>
+          <div class="flow-connector-arrow">▶</div>
+        </div>
+
+        <div class="flow-node" data-flow-node="3">
+          <div class="flow-node-box">
+            <div class="flow-node-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="flow-node-title">Meeting programat</div>
+            <div class="flow-node-sub">Automat în calendar</div>
+          </div>
+        </div>
+
+        <div class="flow-connector" data-flow-conn="3">
+          <div class="flow-connector-line"></div>
+          <div class="flow-connector-arrow">▶</div>
+        </div>
+
+        <div class="flow-node" data-flow-node="4">
+          <div class="flow-node-box">
+            <div class="flow-node-badge" style="background:linear-gradient(135deg,#059669,#10B981);">✓ Win</div>
+            <div class="flow-node-icon" style="background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.25);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="rgba(52,211,153,1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="flow-node-title">Client câștigat</div>
+            <div class="flow-node-sub">Vânzare închisă</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="process-wrapper">
+      <div class="process-line" id="process-line">
+        <div class="process-line-fill" id="process-line-fill"></div>
+      </div>
+
+      <div class="process-step reveal" data-step="1">
+        <div class="step-marker">01</div>
+        <div class="step-content">
+          <h3 class="step-title">Analiză &amp; Strategie</h3>
+          <p class="step-desc">Înțelegem în profunzime business-ul tău, procesele și obiectivele. Identificăm unde automatizarea aduce cel mai mare impact.</p>
+        </div>
+      </div>
+
+      <div class="process-step reveal" data-step="2">
+        <div class="step-marker">02</div>
+        <div class="step-content">
+          <h3 class="step-title">Arhitectură &amp; Design</h3>
+          <p class="step-desc">Proiectăm sistemul de la zero, adaptat exact nevoilor tale. Fiecare detaliu e gândit înainte de a scrie prima linie de cod.</p>
+        </div>
+      </div>
+
+      <div class="process-step reveal" data-step="3">
+        <div class="step-marker">03</div>
+        <div class="step-content">
+          <h3 class="step-title">Implementare &amp; Testare</h3>
+          <p class="step-desc">Construim și testăm riguros fiecare componentă. Tu ai acces la progres în timp real și feedback-ul tău contează la fiecare pas.</p>
+        </div>
+      </div>
+
+      <div class="process-step reveal" data-step="4">
+        <div class="step-marker">04</div>
+        <div class="step-content">
+          <h3 class="step-title">Lansare &amp; Suport Continuu</h3>
+          <p class="step-desc">Lansăm sistemul și rămânem alături de tine. Monitorizăm, optimizăm și scalăm pe măsură ce business-ul tău crește.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     TESTIMONIALE
+     ============================================================ -->
+<section id="testimoniale">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">Social Proof</span>
+      <h2 class="section-title grad-text">Ce spun clienții noștri</h2>
+    </div>
+  </div>
+
+  <div class="testimonials-track-wrapper reveal">
+    <div class="testimonials-track" id="testimonials-track">
+
+      <div class="testimonial-card">
+        <div class="testimonial-stars">
+          <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+        </div>
+        <p class="testimonial-quote">"Atlas Scales ne-a economisit 15 ore pe săptămână prin automatizarea proceselor de follow-up. ROI-ul a fost vizibil din prima lună."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">AM</div>
+          <div>
+            <div class="author-name">Andrei M.</div>
+            <div class="author-role">Director Vânzări</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div class="testimonial-stars">
+          <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+        </div>
+        <p class="testimonial-quote">"CRM-ul personalizat construit de ei a transformat complet modul în care gestionăm clienții. E exact ce aveam nevoie, nu mai mult, nu mai puțin."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">RT</div>
+          <div>
+            <div class="author-name">Raluca T.</div>
+            <div class="author-role">Fondator Agenție</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div class="testimonial-stars">
+          <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+        </div>
+        <p class="testimonial-quote">"Profesioniști adevărați. Livrează ce promit, la timp, și explică fiecare decizie tehnică pe înțelesul tău."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">MC</div>
+          <div>
+            <div class="author-name">Mihai C.</div>
+            <div class="author-role">Antreprenor</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="carousel-nav">
+      <button class="carousel-dot active" data-index="0"></button>
+      <button class="carousel-dot" data-index="1"></button>
+      <button class="carousel-dot" data-index="2"></button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CRM MOCKUP
+     ============================================================ -->
+<section id="crm-mockup">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="eyebrow">Vezi produsul real</span>
+      <h2 class="section-title grad-text">Cum arată un CRM construit de Atlas Scales</h2>
+      <p class="section-sub">Fiecare element este construit custom — adaptat exact fluxului tău de vânzări.</p>
+    </div>
+
+    <div class="laptop-wrap reveal">
+      <div class="laptop-frame">
+
+        <!-- Title bar -->
+        <div class="laptop-titlebar">
+          <div class="traffic-lights">
+            <div class="tl tl-r"></div>
+            <div class="tl tl-y"></div>
+            <div class="tl tl-g"></div>
+          </div>
+          <div class="laptop-titlebar-text">atlas-scales-crm.app — Leads</div>
+        </div>
+
+        <!-- App -->
+        <div class="crm-app">
+
+          <!-- Sidebar -->
+          <div class="crm-sidebar">
+            <div class="crm-sidebar-logo">
+              <div class="crm-sidebar-logo-mark">AS</div>
+              <div class="crm-sidebar-logo-name">Atlas CRM</div>
+            </div>
+            <div class="crm-nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+              Dashboard
+            </div>
+            <div class="crm-nav-item active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Leads
+            </div>
+            <div class="crm-nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Clienți
+            </div>
+            <div class="crm-sidebar-divider"></div>
+            <div class="crm-nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              Rapoarte
+            </div>
+            <div class="crm-nav-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+              Setări
+            </div>
+          </div>
+
+          <!-- Main -->
+          <div class="crm-main">
+            <div class="crm-topbar">
+              <div class="crm-topbar-title">Leads</div>
+              <div class="crm-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Caută lead...
+              </div>
+              <div class="crm-add-btn">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1v11M1 6.5h11" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+                Adaugă Lead
+              </div>
+            </div>
+
+            <!-- Kanban -->
+            <div class="crm-kanban">
+
+              <!-- Col 1: Leads Noi -->
+              <div class="kanban-col">
+                <div class="kanban-col-header">
+                  <span class="kanban-col-title">Leads Noi</span>
+                  <span class="kanban-col-count">3</span>
+                </div>
+                <div class="kanban-card">
+                  <div class="kc-top"><div class="kc-avatar">ST</div><div class="kc-company">Startup Tech SRL</div></div>
+                  <div class="kc-contact">Andrei Pop</div>
+                  <div class="kc-bottom"><span class="kc-value">€1,200</span><span class="kc-tag tag-hot">Fierbinte</span></div>
+                </div>
+                <div class="kanban-card">
+                  <div class="kc-top"><div class="kc-avatar">DA</div><div class="kc-company">Digital Agency</div></div>
+                  <div class="kc-contact">Maria Ion</div>
+                  <div class="kc-bottom"><span class="kc-value">€3,500</span><span class="kc-tag tag-warm">Cald</span></div>
+                </div>
+                <div class="kanban-card">
+                  <div class="kc-top"><div class="kc-avatar">EP</div><div class="kc-company">E-commerce Pro</div></div>
+                  <div class="kc-contact">Dan Marin</div>
+                  <div class="kc-bottom"><span class="kc-value">€800</span><span class="kc-tag tag-cold">Rece</span></div>
+                </div>
+              </div>
+
+              <!-- Col 2: Contactați -->
+              <div class="kanban-col">
+                <div class="kanban-col-header">
+                  <span class="kanban-col-title">Contactați</span>
+                  <span class="kanban-col-count">2</span>
+                </div>
+                <div class="kanban-card">
+                  <div class="kc-top"><div class="kc-avatar">RM</div><div class="kc-company">RetailMax SRL</div></div>
+                  <div class="kc-contact">Ioana Stan</div>
+                  <div class="kc-bottom"><span class="kc-value">€2,400</span><span class="kc-tag tag-warm">Cald</span></div>
+                </div>
+                <div class="kanban-card">
+                  <div class="kc-top"><div class="kc-avatar">CP</div><div class="kc-company">Consulting Plus</div></div>
+                  <div class="kc-contact">Radu Vlad</div>
+                  <div class="kc-bottom"><span class="kc-value">€5,000</span><span class="kc-tag tag-hot">Fierbinte</span></div>
+                </div>
+              </div>
+
+              <!-- Col 3: Ofertă Trimisă -->
+              <div class="kanban-col">
+                <div class="kanban-col-header">
+                  <span class="kanban-col-title">Ofertă Trimisă</span>
+                  <span class="kanban-col-count">2</span>
+                </div>
+                <div class="kanban-card">
+                  <div class="kc-top"><div class="kc-avatar">FS</div><div class="kc-company">FinTech Solutions</div></div>
+                  <div class="kc-contact">Ana Popa</div>
+                  <div class="kc-bottom"><span class="kc-value">€8,000</span><span class="kc-tag tag-hot">Fierbinte</span></div>
+                </div>
+                <div class="kanban-card">
+                  <div class="kc-top"><div class="kc-avatar">MG</div><div class="kc-company">Media Group SRL</div></div>
+                  <div class="kc-contact">Mihai Dima</div>
+                  <div class="kc-bottom"><span class="kc-value">€1,800</span><span class="kc-tag tag-warm">Cald</span></div>
+                </div>
+              </div>
+
+              <!-- Col 4: Clienți -->
+              <div class="kanban-col">
+                <div class="kanban-col-header">
+                  <span class="kanban-col-title">Clienți</span>
+                  <span class="kanban-col-count">1</span>
+                </div>
+                <div class="kanban-card">
+                  <div class="kc-top"><div class="kc-avatar" style="background:linear-gradient(135deg,#059669,#10B981)">AC</div><div class="kc-company">Atlas Corp SRL</div></div>
+                  <div class="kc-contact">Elena Barbu</div>
+                  <div class="kc-bottom"><span class="kc-value" style="background:linear-gradient(135deg,#059669,#10B981);-webkit-background-clip:text;background-clip:text;">€12,000</span><span class="kc-tag tag-won">Câștigat</span></div>
+                </div>
+              </div>
+
+            </div><!-- /kanban -->
+          </div><!-- /crm-main -->
+        </div><!-- /crm-app -->
+      </div><!-- /laptop-frame -->
+
+      <p class="crm-mockup-caption">Acesta este un exemplu real al sistemelor pe care le construim.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CONTACT
+     ============================================================ -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-grid">
+
+      <div class="contact-info reveal">
+        <span class="eyebrow">Să ne cunoaștem</span>
+        <h2>Hai să construim ceva <span class="grad-text">împreună</span></h2>
+        <p>Spune-ne despre business-ul tău și îți arătăm exact cum îl putem automatiza.</p>
+
+        <div class="contact-details">
+          <div class="contact-detail-item">
+            <div class="contact-detail-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+              </svg>
+            </div>
+            hello@atlasscales.ro
+          </div>
+          <div class="contact-detail-item">
+            <div class="contact-detail-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l1.17-.94a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </div>
+            +40 700 000 000
+          </div>
+          <div class="contact-detail-item">
+            <div class="contact-detail-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+              </svg>
+            </div>
+            București, România
+          </div>
+        </div>
+
+        <div class="contact-glow"></div>
+      </div>
+
+      <form class="contact-form reveal" id="contact-form">
+        <div class="form-group">
+          <label class="form-label" for="name">Nume complet</label>
+          <input type="text" id="name" class="form-input" placeholder="Ion Popescu" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">Adresă de email</label>
+          <input type="email" id="email" class="form-input" placeholder="ion@companie.ro" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="message">Mesaj</label>
+          <textarea id="message" class="form-textarea" placeholder="Spune-ne despre business-ul tău și ce vrei să automatizezi..." required></textarea>
+        </div>
+        <button type="submit" class="btn-primary form-submit">
+          Trimite mesajul
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="#" class="footer-logo grad-text">Atlas Scales</a>
+      <div class="footer-tagline">Sisteme. Automatizări. Rezultate.</div>
+    </div>
+    <ul class="footer-links">
+      <li><a href="#servicii">Servicii</a></li>
+      <li><a href="#cum-lucram">Cum Lucrăm</a></li>
+      <li><a href="#testimoniale">Testimoniale</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="footer-copy">© 2025 Atlas Scales. Toate drepturile rezervate.</div>
+  </div>
+</footer>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+(function() {
+'use strict';
+
+/* ── Cursor ── */
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mouseX = 0, mouseY = 0;
+let ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  dot.style.left = mouseX + 'px';
+  dot.style.top  = mouseY + 'px';
+});
+
+(function animateRing() {
+  ringX += (mouseX - ringX) * 0.12;
+  ringY += (mouseY - ringY) * 0.12;
+  ring.style.left = ringX + 'px';
+  ring.style.top  = ringY + 'px';
+  requestAnimationFrame(animateRing);
+})();
+
+document.querySelectorAll('a, button, .service-card, .testimonial-card, input, textarea').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+});
+
+/* ── Navbar scroll ── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 50);
+}, { passive: true });
+
+/* ── Hamburger ── */
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburger.addEventListener('click', () => {
+  const open = hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+});
+document.querySelectorAll('.mobile-link, .mobile-menu a').forEach(link => {
+  link.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+    document.body.style.overflow = '';
+  });
+});
+
+/* ── Hero word animation ── */
+const words = document.querySelectorAll('.hero-word');
+words.forEach((word, i) => {
+  setTimeout(() => word.classList.add('visible'), 300 + i * 120);
+});
+setTimeout(() => document.getElementById('hero-sub').classList.add('visible'), 300 + words.length * 120 + 100);
+setTimeout(() => document.getElementById('hero-ctas').classList.add('visible'), 300 + words.length * 120 + 300);
+setTimeout(() => document.getElementById('hero-stats').classList.add('visible'), 300 + words.length * 120 + 500);
+
+/* ── Counter animation ── */
+function animateCounter(el) {
+  const target = parseInt(el.dataset.target, 10);
+  const suffix = el.dataset.suffix || '';
+  const duration = 1800;
+  const start = performance.now();
+  function step(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const value = Math.round(ease * target);
+    el.textContent = value + suffix;
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+const counterObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      animateCounter(e.target);
+      counterObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-target]').forEach(el => counterObs.observe(el));
+
+/* ── Scroll reveal ── */
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in-view');
+      revealObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+/* ── Process steps: marker highlight ── */
+document.querySelectorAll('.process-step').forEach(step => {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) step.classList.add('in-view');
+    });
+  }, { threshold: 0.5 });
+  obs.observe(step);
+});
+
+/* ── Process line draw ── */
+const processLine = document.getElementById('process-line');
+if (processLine) {
+  const lineObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        processLine.classList.add('animated');
+        lineObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  lineObs.observe(processLine);
+}
+
+/* ── Testimonials carousel ── */
+const track = document.getElementById('testimonials-track');
+const dots = document.querySelectorAll('.carousel-dot');
+let autoScrollInterval;
+const isMobile = () => window.innerWidth <= 768;
+
+function updateDots(index) {
+  dots.forEach((d, i) => d.classList.toggle('active', i === index));
+}
+
+function scrollToCard(idx) {
+  const cards = track.querySelectorAll('.testimonial-card');
+  if (!cards[idx]) return;
+  // Use scrollLeft directly — never scrollIntoView (which moves the page vertically)
+  const card = cards[idx];
+  const trackPaddingLeft = 80; // matches CSS padding
+  const cardLeft = card.offsetLeft - trackPaddingLeft;
+  const centeredLeft = cardLeft - (track.clientWidth - card.offsetWidth) / 2;
+  track.scrollTo({ left: Math.max(0, centeredLeft), behavior: 'smooth' });
+  updateDots(idx);
+}
+
+dots.forEach(dot => {
+  dot.addEventListener('click', () => {
+    scrollToCard(parseInt(dot.dataset.index, 10));
+    resetAutoScroll();
+  });
+});
+
+function getActiveIndex() {
+  const cards = [...track.querySelectorAll('.testimonial-card')];
+  let closest = 0, minDist = Infinity;
+  const center = track.scrollLeft + track.clientWidth / 2;
+  cards.forEach((c, i) => {
+    const dist = Math.abs((c.offsetLeft + c.offsetWidth / 2) - center);
+    if (dist < minDist) { minDist = dist; closest = i; }
+  });
+  return closest;
+}
+
+function startAutoScroll() {
+  if (isMobile()) return; // disable on mobile — user swipes manually
+  autoScrollInterval = setInterval(() => {
+    const cards = track.querySelectorAll('.testimonial-card');
+    const next = (getActiveIndex() + 1) % cards.length;
+    scrollToCard(next);
+  }, 4000);
+}
+function resetAutoScroll() {
+  clearInterval(autoScrollInterval);
+  startAutoScroll();
+}
+
+// Pause auto-scroll while user is manually swiping/dragging
+let userScrolling = false, userScrollTimer;
+track.addEventListener('scroll', () => {
+  updateDots(getActiveIndex());
+  if (!userScrolling) {
+    userScrolling = true;
+    clearInterval(autoScrollInterval);
+  }
+  clearTimeout(userScrollTimer);
+  userScrollTimer = setTimeout(() => {
+    userScrolling = false;
+    startAutoScroll();
+  }, 1500);
+}, { passive: true });
+
+// Re-evaluate on resize (mobile ↔ desktop)
+window.addEventListener('resize', () => {
+  clearInterval(autoScrollInterval);
+  startAutoScroll();
+}, { passive: true });
+
+startAutoScroll();
+
+/* ── Button ripple ── */
+document.querySelectorAll('.btn-primary').forEach(btn => {
+  btn.addEventListener('click', function(e) {
+    const rect = this.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+    const size = Math.max(rect.width, rect.height);
+    ripple.style.width = ripple.style.height = size + 'px';
+    ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+    ripple.style.top  = (e.clientY - rect.top  - size / 2) + 'px';
+    this.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 700);
+  });
+});
+
+/* ── Flow Diagram ── */
+(function() {
+  const diagram = document.getElementById('flow-diagram');
+  if (!diagram) return;
+
+  const nodes = diagram.querySelectorAll('[data-flow-node]');
+  const conns = diagram.querySelectorAll('[data-flow-conn]');
+
+  const flowObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      // Animate node 0, then conn 0, then node 1, then conn 1, ...
+      nodes.forEach((node, i) => {
+        setTimeout(() => {
+          node.classList.add('animated');
+          // After node appears, draw the following connector
+          if (conns[i]) {
+            setTimeout(() => {
+              const line = conns[i].querySelector('.flow-connector-line');
+              if (line) line.classList.add('animated');
+            }, 220);
+          }
+        }, i * 480);
+      });
+      flowObs.unobserve(e.target);
+    });
+  }, { threshold: 0.25 });
+
+  flowObs.observe(diagram);
+})();
+
+/* ── ROI Calculator ── */
+(function() {
+  const slAngajati = document.getElementById('sl-angajati');
+  const slOre      = document.getElementById('sl-ore');
+  const slSalariu  = document.getElementById('sl-salariu');
+  if (!slAngajati) return;
+
+  function fmt(n) {
+    return n.toLocaleString('ro-RO');
+  }
+
+  function updateSliderFill(el) {
+    const pct = ((el.value - el.min) / (el.max - el.min)) * 100;
+    el.style.background = `linear-gradient(to right,#7C3AED ${pct}%,rgba(255,255,255,0.07) ${pct}%)`;
+  }
+
+  // Animated number update
+  const animTargets = {};
+  function animateRoiValue(id, target, prefix, suffix) {
+    cancelAnimationFrame(animTargets[id]);
+    const el = document.getElementById(id);
+    const from = parseFloat(el.dataset.current || 0);
+    el.dataset.current = target;
+    const duration = 500;
+    const start = performance.now();
+    function step(now) {
+      const t = Math.min((now - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - t, 3);
+      const val = Math.round(from + (target - from) * ease);
+      el.textContent = (prefix || '') + fmt(val) + (suffix || '');
+      if (t < 1) animTargets[id] = requestAnimationFrame(step);
+      else el.dataset.current = target;
+    }
+    animTargets[id] = requestAnimationFrame(step);
+  }
+
+  function recalc() {
+    const angajati = parseInt(slAngajati.value, 10);
+    const ore      = parseInt(slOre.value, 10);
+    const salariu  = parseInt(slSalariu.value, 10);
+
+    document.getElementById('val-angajati').textContent = angajati;
+    document.getElementById('val-ore').textContent = ore + ' ore';
+    document.getElementById('val-salariu').textContent = fmt(salariu) + ' RON';
+
+    [slAngajati, slOre, slSalariu].forEach(updateSliderFill);
+
+    const oreLuna    = Math.round(angajati * ore * 4.33);
+    const costOrar   = salariu / 160;
+    const costLunar  = Math.round(angajati * costOrar * (ore * 4.33) * 0.7);
+    const costAnual  = costLunar * 12;
+    const economie   = Math.round(costAnual * 0.7);
+
+    animateRoiValue('out-ore',        oreLuna,  '', '');
+    animateRoiValue('out-cost-lunar', costLunar,'', ' RON');
+    animateRoiValue('out-cost-anual', costAnual,'', ' RON');
+    animateRoiValue('out-economie',   economie, '', ' RON / an');
+  }
+
+  [slAngajati, slOre, slSalariu].forEach(sl => {
+    sl.addEventListener('input', recalc);
+    updateSliderFill(sl);
+  });
+
+  recalc();
+})();
+
+/* ── Before/After Slider ── */
+(function() {
+  const container = document.getElementById('ba-container');
+  const handle    = document.getElementById('ba-handle');
+  const afterPanel = document.getElementById('ba-after');
+  if (!container) return;
+
+  let isDragging = false;
+  let pct = 50;
+
+  function setPos(clientX) {
+    const rect = container.getBoundingClientRect();
+    pct = Math.max(5, Math.min(95, ((clientX - rect.left) / rect.width) * 100));
+    afterPanel.style.clipPath = `inset(0 0 0 ${pct}%)`;
+    handle.style.left = pct + '%';
+  }
+
+  // Initialize
+  afterPanel.style.clipPath = `inset(0 0 0 50%)`;
+
+  handle.addEventListener('mousedown', e => {
+    isDragging = true;
+    handle.classList.add('dragging');
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    setPos(e.clientX);
+  });
+  document.addEventListener('mouseup', () => {
+    isDragging = false;
+    handle.classList.remove('dragging');
+  });
+
+  // Touch
+  handle.addEventListener('touchstart', e => {
+    isDragging = true;
+    handle.classList.add('dragging');
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!isDragging) return;
+    setPos(e.touches[0].clientX);
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    isDragging = false;
+    handle.classList.remove('dragging');
+  });
+
+  // Also allow clicking anywhere on container to jump handle
+  container.addEventListener('click', e => {
+    if (e.target === handle || handle.contains(e.target)) return;
+    setPos(e.clientX);
+  });
+})();
+
+/* ── Quiz ── */
+(function() {
+  const progressEl = document.getElementById('quiz-progress');
+  if (!progressEl) return;
+
+  const answers = {};
+
+  const results = [
+    {
+      title: 'CRM Personalizat',
+      desc: 'Business-ul tău are nevoie de un sistem central care să prindă fiecare lead, să automatizeze follow-up-ul și să îți dea vizibilitate completă asupra vânzărilor.',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`
+    },
+    {
+      title: 'Automatizări de Procese',
+      desc: 'Procesele tale manuale consumă timp și bani în fiecare zi. Automatizăm fluxurile repetitive — emailuri, notificări, rapoarte — ca echipa ta să se concentreze pe ce contează.',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`
+    },
+    {
+      title: 'Integrare Sisteme',
+      desc: 'Ai tool-uri bune, dar nu vorbesc între ele. Conectăm CRM-ul, emailul, facturarea și celelalte platforme într-un ecosistem unitar — date clare, zero duplicare.',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M6 9v6M15 18H9M18 15V9a6 6 0 0 0-6-6H9"/></svg>`
+    },
+    {
+      title: 'Sistem Complet',
+      desc: 'Ești gata să scalezi și ai nevoie de o infrastructură digitală robustă. Construim de la zero un ecosistem complet: CRM, automatizări, integrări și raportare — totul la un loc.',
+      icon: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`
+    }
+  ];
+
+  function computeResult() {
+    const scores = [0, 0, 0, 0]; // CRM, Automatizări, Integrare, Complet
+    // Q1
+    if (answers[1] === 3) scores[3] += 1; // 20+ → Complet
+    // Q2
+    const q2map = [0, 1, 2, 0]; // pierd lead-uri→CRM, procese→Auto, vizibilitate→Integrare, comunicare haotică→CRM
+    scores[q2map[answers[2]] ?? 0] += 2;
+    // Q3
+    if (answers[3] === 0 || answers[3] === 1) scores[0] += 1; // no system / excel → CRM
+    if (answers[3] === 2) scores[2] += 2; // has CRM not using → Integrare
+    if (answers[3] === 3) scores[3] += 1; // has ok CRM → Complet
+    // Q4
+    const q4map = [0, 1, 2, 3];
+    scores[q4map[answers[4]] ?? 0] += 1;
+
+    return scores.indexOf(Math.max(...scores));
+  }
+
+  function setProgress(step) {
+    progressEl.style.width = (step / 4 * 100) + '%';
+  }
+
+  function showStep(n) {
+    // Hide all steps
+    document.querySelectorAll('.quiz-step').forEach(s => {
+      s.classList.remove('active');
+      s.style.display = 'none';
+    });
+    document.getElementById('quiz-result').classList.remove('active');
+    document.getElementById('quiz-result').style.display = 'none';
+
+    if (n === 'result') {
+      setProgress(4);
+      const ri = computeResult();
+      const r = results[ri];
+      document.getElementById('result-icon').innerHTML = r.icon;
+      document.getElementById('result-title').textContent = r.title;
+      document.getElementById('result-desc').textContent = r.desc;
+      const el = document.getElementById('quiz-result');
+      el.style.display = 'flex';
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('active')));
+    } else {
+      setProgress(n - 1);
+      const el = document.getElementById('qstep-' + n);
+      el.style.display = 'flex';
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('active')));
+    }
+  }
+
+  // Option click → save answer, advance
+  document.querySelectorAll('.quiz-option').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const step = parseInt(this.dataset.step, 10);
+      const val  = parseInt(this.dataset.val,  10);
+      // Mark selected
+      document.querySelectorAll(`.quiz-option[data-step="${step}"]`).forEach(b => b.classList.remove('selected'));
+      this.classList.add('selected');
+      answers[step] = val;
+      // Short delay so user sees selection flash
+      setTimeout(() => {
+        if (step < 4) showStep(step + 1);
+        else showStep('result');
+      }, 280);
+    });
+  });
+
+  // Back buttons
+  document.querySelectorAll('.quiz-back').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const goto = parseInt(this.dataset.goto, 10);
+      if (!isNaN(goto)) showStep(goto);
+    });
+  });
+
+  // Restart
+  document.getElementById('quiz-restart').addEventListener('click', () => {
+    Object.keys(answers).forEach(k => delete answers[k]);
+    document.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('selected'));
+    showStep(1);
+  });
+
+  setProgress(0);
+})();
+
+/* ── Form submit ── */
+document.getElementById('contact-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const btn = this.querySelector('.form-submit');
+  btn.textContent = 'Mesaj trimis ✓';
+  btn.style.background = 'linear-gradient(135deg, #059669, #10B981)';
+  setTimeout(() => {
+    btn.innerHTML = 'Trimite mesajul <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    btn.style.background = '';
+    this.reset();
+  }, 3000);
+});
+
+})();
+</script>
+</body>
+</html>
